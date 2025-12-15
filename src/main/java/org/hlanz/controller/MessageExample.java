@@ -15,13 +15,13 @@ public class MessageExample {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response getEnemigos() {
+    public String getEnemigos() {
         try {
             EnemigoRepository repository = new EnemigoRepository();
             List<Document> enemigos = repository.obtenerTodos();
             repository.cerrarConexion();
             
-            // Convertir documentos a JSON
+            // convertir a JSON
             StringBuilder json = new StringBuilder("[");
             for (int i = 0; i < enemigos.size(); i++) {
                 json.append(enemigos.get(i).toJson());
@@ -31,14 +31,16 @@ public class MessageExample {
             }
             json.append("]");
             
-            return Response.ok(json.toString()).build();
+            return json.toString();
             
         } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"" + e.getMessage() + "\"}")
-                    .build();
+            e.printStackTrace();
         }
+
+        return null;
     }
+
+    // -
 
     @Path("/message")
     @GET

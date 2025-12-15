@@ -26,11 +26,11 @@ public class ClientePool {
             executor.submit(() -> realizarConexiones(idHilo));
         }
         
-        // Iniciar cierre ordenado del executor
+        // Cerrar todo (esperando por supuesto)
         executor.shutdown();
         
         try {
-            // Esperar a que todos los hilos terminen (máximo 1 minuto)
+            // esperar a que terminen lo hilos
             if (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
                 System.out.println("Timeout: Algunos hilos no terminaron a tiempo");
                 executor.shutdownNow();
