@@ -26,11 +26,11 @@ public class ClientePool {
             executor.submit(() -> realizarConexiones(idHilo));
         }
         
-        // Cerrar todo (esperando por supuesto)
+        // cerrar todo (esperando por supuesto)
         executor.shutdown();
         
         try {
-            // esperar a que terminen lo hilos
+            // esperar a que terminen los hilos
             if (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
                 System.out.println("Timeout: Algunos hilos no terminaron a tiempo");
                 executor.shutdownNow();
@@ -50,33 +50,23 @@ public class ClientePool {
             for (int i = 1; i <= SOLICITUDES_POR_HILO; i++) {
                 long tiempoInicio = System.currentTimeMillis();
 
-                // Realizar la petición GET
+                // realizar la petición GET
                 Response response = client.target(SERVER_URL)
                         .request()
                         .get();
 
                 long tiempoFin = System.currentTimeMillis();
 
-                // Obtener la respuesta como String
+                // la primera vez en mi vida que veo lo de .class
                 String respuestaJson = response.readEntity(String.class);
 
-                // Mostrar información de la respuesta
-                System.out.println(String.format(
-                        "Hilo %d - Solicitud %d: Código %d - Tiempo %dms",
-                        idHilo, i, response.getStatus(), (tiempoFin - tiempoInicio)
-                ));
+                System.out.println("Hilo " + idHilo + " - Solicitud " + i + 
+                                   ": Código " + response.getStatus() + 
+                                   " - Tiempo " + (tiempoFin - tiempoInicio) + "ms");
 
-                // Mostrar parte del contenido (primeros 100 caracteres)
-                if (respuestaJson.length() > 0 && !respuestaJson.equals("[]")) {
-                    int mostrarHasta = Math.min(100, respuestaJson.length());
-                    System.out.println("  Datos: " + respuestaJson.substring(0, mostrarHasta) +
-                            (respuestaJson.length() > 100 ? "..." : ""));
-                } else {
-                    System.out.println("  Datos: [] (vacío)");
-                }
+                System.out.println(respuestaJson);
 
-                // Pequeña pausa entre solicitudes para ver mejor la concurrencia
-                Thread.sleep(100);
+                Thread.sleep(300);
             }
         } catch (Exception e) {
             System.err.println("Error en hilo " + idHilo + ": " + e.getMessage());
